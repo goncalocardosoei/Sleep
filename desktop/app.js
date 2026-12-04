@@ -603,4 +603,9 @@
   }
 
   init();
+
+  // Service worker → permite instalar o dashboard como app no computador
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
 })();
