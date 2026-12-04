@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sono — Dashboard</title>
+  <link rel="icon" type="image/png" href="../mobile/icons/favicon-32.png" />
+  <!-- Tipografia: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <!-- ===== Cabeçalho ===== -->
+    <header class="header">
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 24 24"><path d="M20.5 14.4A8.5 8.5 0 0 1 9.6 3.5a8.5 8.5 0 1 0 10.9 10.9Z" /></svg>
+        </div>
+        <div>
+          <h1>Sono</h1>
+          <p class="subtitle" id="today"></p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="live" class="live"><i></i><span>A ligar…</span></span>
+        <button class="btn ghost" id="btn-export" type="button">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" /></svg>
+          Exportar CSV
+        </button>
+        <button class="btn primary" id="btn-add" type="button">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+          Adicionar noite
+        </button>
+      </div>
+    </header>
+
+    <!-- ===== Banner "a dormir agora" ===== -->
+    <section id="now" class="now" hidden>
+      <span class="now-dot"></span>
+      <div>
+        <strong>A dormir agora</strong>
+        <span id="now-text"></span>
+      </div>
+    </section>
+
+    <!-- ===== Cartões de resumo ===== -->
+    <section class="cards" id="cards">
+      <article class="card stat">
+        <span class="stat-label">Média desta semana</span>
+        <span class="stat-value" id="s-week">—</span>
+        <span class="stat-sub" id="s-week-sub"></span>
+      </article>
+      <article class="card stat">
+        <span class="stat-label">Média do mês</span>
+        <span class="stat-value" id="s-month">—</span>
+        <span class="stat-sub" id="s-month-sub"></span>
+      </article>
+      <article class="card stat">
+        <span class="stat-label">Hora média de deitar</span>
+        <span class="stat-value accent-violet" id="s-bed">—</span>
+        <span class="stat-sub">últimos 30 dias</span>
+      </article>
+      <article class="card stat">
+        <span class="stat-label">Hora média de acordar</span>
+        <span class="stat-value accent-dawn" id="s-wake">—</span>
+        <span class="stat-sub">últimos 30 dias</span>
+      </article>
+      <article class="card stat">
+        <span class="stat-label">Sequência ≥ 7h</span>
+        <span class="stat-value" id="s-streak">—</span>
+        <span class="stat-sub" id="s-streak-sub"></span>
+      </article>
+    </section>
+
+    <!-- ===== Gráficos + comparações ===== -->
+    <section class="grid-2">
+      <article class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h2>Horas dormidas</h2>
+            <p class="muted" id="bar-caption">Por dia · meta de 8h</p>
+          </div>
+          <div class="segmented" id="range" role="tablist" aria-label="Período">
+            <button type="button" data-range="7" class="active">7 dias</button>
+            <button type="button" data-range="30">30 dias</button>
+            <button type="button" data-range="90">90 dias</button>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="chart-bars"></canvas></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><h2>Comparação</h2></div>
+        <div class="compare" id="compare"></div>
+      </article>
+    </section>
+
+    <section>
+      <article class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h2>Horários</h2>
+            <p class="muted">Evolução da hora de deitar e de acordar</p>
+          </div>
+          <div class="legend">
+            <span><i class="dot violet"></i>Deitar</span>
+            <span><i class="dot dawn"></i>Acordar</span>
+          </div>
+        </div>
+        <div class="chart-box small"><canvas id="chart-times"></canvas></div>
+      </article>
+    </section>
+
+    <!-- ===== Histórico ===== -->
+    <section>
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Histórico</h2>
+            <p class="muted" id="hist-count"></p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Noite</th><th>Deitar</th><th>Acordar</th><th>Duração</th><th>Adormecer</th><th class="right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="history"></tbody>
+          </table>
+          <div class="empty" id="empty" hidden>
+            <p>Ainda não há noites registadas.</p>
+            <p class="muted">Carrega em “Vou dormir” no telemóvel ou adiciona uma noite à mão.</p>
+            <button class="btn ghost" id="btn-sample" type="button" hidden>Preencher com dados de exemplo</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="foot muted" id="foot"></footer>
+  </div>
+
+  <!-- ===== Modal: adicionar / editar ===== -->
+  <dialog id="dlg-edit" class="dialog">
+    <form method="dialog" id="form-edit">
+      <h3 id="dlg-title">Adicionar noite</h3>
+      <label>Fui dormir
+        <input type="datetime-local" id="f-bed" required />
+      </label>
+      <label>Acordei
+        <input type="datetime-local" id="f-wake" />
+        <small class="muted">Deixa vazio se ainda estás a dormir.</small>
+      </label>
+      <label>Demorei a adormecer?
+        <select id="f-slow">
+          <option value="">Não respondido</option>
+          <option value="true">Sim</option>
+          <option value="false">Não</option>
+        </select>
+      </label>
+      <p class="form-error" id="f-error"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" value="cancel" data-close>Cancelar</button>
+        <button type="submit" class="btn primary" value="ok">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== Modal: confirmar apagar ===== -->
+  <dialog id="dlg-delete" class="dialog small">
+    <form method="dialog">
+      <h3>Apagar registo?</h3>
+      <p class="muted" id="del-text"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" data-close>Cancelar</button>
+        <button type="submit" class="btn danger" id="btn-confirm-del">Apagar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Bibliotecas: Chart.js (gráficos) e supabase-js (tempo real) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../shared/config.js"></script>
+  <script src="../shared/db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

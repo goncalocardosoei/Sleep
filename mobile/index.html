@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <!-- viewport-fit=cover: usa o ecrã todo (incluindo a zona do "notch") -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>Sono</title>
+  <meta name="description" content="Regista quando vais dormir e quando acordas." />
+  <meta name="theme-color" content="#070b1a" />
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icons/favicon-32.png" />
+  <!-- iPhone: ecrã inteiro quando adicionado ao ecrã principal -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sono" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-state="awake">
+  <!-- Fundos: noite e amanhecer (alternam com uma transição de opacidade) -->
+  <div class="sky sky-night" aria-hidden="true"></div>
+  <div class="sky sky-dawn" aria-hidden="true"></div>
+  <div class="stars" id="stars" aria-hidden="true"></div>
+
+  <main class="app">
+    <header class="top">
+      <span id="status" class="pill" hidden></span>
+    </header>
+
+    <section class="center">
+      <button id="main-btn" class="big-btn" type="button">
+        <span class="btn-bg btn-bg-night"></span>
+        <span class="btn-bg btn-bg-dawn"></span>
+        <span class="btn-ring" aria-hidden="true"></span>
+        <span class="btn-content">
+          <!-- Ícone lua -->
+          <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.5 14.4A8.5 8.5 0 0 1 9.6 3.5a8.5 8.5 0 1 0 10.9 10.9Z" />
+          </svg>
+          <!-- Ícone sol -->
+          <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2" />
+            <g stroke-linecap="round">
+              <line x1="12" y1="2" x2="12" y2="4.2" /><line x1="12" y1="19.8" x2="12" y2="22" />
+              <line x1="2" y1="12" x2="4.2" y2="12" /><line x1="19.8" y1="12" x2="22" y2="12" />
+              <line x1="4.9" y1="4.9" x2="6.5" y2="6.5" /><line x1="17.5" y1="17.5" x2="19.1" y2="19.1" />
+              <line x1="4.9" y1="19.1" x2="6.5" y2="17.5" /><line x1="17.5" y1="6.5" x2="19.1" y2="4.9" />
+            </g>
+          </svg>
+          <span id="btn-label" class="label">Vou dormir</span>
+        </span>
+      </button>
+
+      <!-- Contador ao vivo (só visível enquanto dormes) -->
+      <div id="timer" class="timer" aria-live="off">
+        <span class="timer-caption">a dormir há</span>
+        <span id="timer-value" class="timer-value">0h 00min</span>
+      </div>
+    </section>
+
+    <footer class="bottom">
+      <p id="last-night" class="last"></p>
+    </footer>
+  </main>
+
+  <!-- Confirmação visual -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Pergunta opcional depois de acordar -->
+  <div id="sheet" class="sheet" aria-hidden="true">
+    <p class="sheet-q">Demorei a adormecer?</p>
+    <div class="sheet-actions">
+      <button type="button" class="chip" data-answer="true">Sim</button>
+      <button type="button" class="chip" data-answer="false">Não</button>
+    </div>
+    <button type="button" class="sheet-skip" data-answer="skip">Saltar</button>
+  </div>
+
+  <script src="../shared/config.js"></script>
+  <script src="../shared/db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

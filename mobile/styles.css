@@ -1,0 +1,226 @@
+/* ============================================================
+ *  Sono — app do telemóvel
+ *  Dois estados controlados por <body data-state="awake|sleeping">
+ * ============================================================ */
+
+:root {
+  --night-1: #070b1a;
+  --night-2: #121a3a;
+  --violet: #8b5cf6;
+  --indigo: #4f46e5;
+  --electric: #3b82f6;
+  --dawn-1: #fb923c;
+  --dawn-2: #fbbf24;
+  --text: #eef0ff;
+  --muted: rgba(226, 230, 255, 0.55);
+  --t: 280ms cubic-bezier(.2, .8, .2, 1);
+  /* Fonte do sistema: SF Pro no iPhone, Roboto no Android (funciona offline) */
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+[hidden] { display: none !important; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--night-1);
+  color: var(--text);
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---------- Fundos ---------- */
+.sky { position: fixed; inset: 0; transition: opacity 700ms ease; }
+.sky-night {
+  background:
+    radial-gradient(120% 70% at 50% 0%, #241a5c 0%, transparent 60%),
+    radial-gradient(90% 60% at 80% 100%, #0e2a5a 0%, transparent 60%),
+    linear-gradient(180deg, var(--night-2), var(--night-1));
+}
+.sky-dawn {
+  opacity: 0;
+  background:
+    radial-gradient(110% 60% at 50% 100%, rgba(251, 146, 60, .45) 0%, transparent 65%),
+    radial-gradient(80% 50% at 50% 0%, #2b1d4f 0%, transparent 70%),
+    linear-gradient(180deg, #1a1433 0%, #3a1f3a 55%, #6b3326 100%);
+}
+body[data-state="sleeping"] .sky-dawn { opacity: 1; }
+
+.stars { position: fixed; inset: 0; pointer-events: none; transition: opacity 700ms ease; }
+.stars i {
+  position: absolute; width: 2px; height: 2px; border-radius: 50%;
+  background: #fff; opacity: .6;
+  animation: twinkle 4s ease-in-out infinite;
+}
+body[data-state="sleeping"] .stars { opacity: .25; }
+@keyframes twinkle { 50% { opacity: .15; } }
+
+/* ---------- Layout (pensado para uma só mão) ---------- */
+.app {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 24px);
+}
+.top { display: flex; justify-content: center; min-height: 28px; }
+.center {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+  /* ligeiramente abaixo do centro → mais fácil de alcançar com o polegar */
+  padding-top: 6vh;
+}
+.bottom { text-align: center; }
+
+/* ---------- O botão ---------- */
+.big-btn {
+  position: relative;
+  width: min(70vw, 52vh, 420px);
+  aspect-ratio: 1;
+  border: none;
+  border-radius: 50%;
+  color: var(--text);
+  cursor: pointer;
+  isolation: isolate;
+  transition: transform 220ms cubic-bezier(.2, .8, .2, 1), box-shadow var(--t);
+  box-shadow:
+    0 30px 80px -20px rgba(79, 70, 229, .65),
+    0 0 0 1px rgba(255, 255, 255, .08) inset;
+  outline: none;
+  touch-action: manipulation;
+}
+.big-btn:active, .big-btn.pressed { transform: scale(.95); }
+.big-btn:focus-visible { box-shadow: 0 0 0 4px rgba(139, 92, 246, .6); }
+body[data-state="sleeping"] .big-btn {
+  box-shadow:
+    0 30px 90px -20px rgba(251, 146, 60, .7),
+    0 0 0 1px rgba(255, 255, 255, .15) inset;
+}
+
+/* Dois fundos sobrepostos para conseguir uma transição suave entre gradientes */
+.btn-bg { position: absolute; inset: 0; border-radius: 50%; transition: opacity 500ms ease; z-index: -1; }
+.btn-bg-night {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, .18), transparent 45%),
+    linear-gradient(145deg, #6d4aff 0%, #3730a3 45%, #1e1b4b 100%);
+}
+.btn-bg-dawn {
+  opacity: 0;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, .35), transparent 45%),
+    linear-gradient(145deg, #fde68a 0%, var(--dawn-2) 35%, var(--dawn-1) 75%, #ea580c 100%);
+}
+body[data-state="sleeping"] .btn-bg-dawn { opacity: 1; }
+
+/* Anel que "pulsa" ao carregar */
+.btn-ring {
+  position: absolute; inset: -2px; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .5);
+  opacity: 0; pointer-events: none;
+}
+.big-btn.pulse .btn-ring { animation: ring 650ms ease-out; }
+@keyframes ring {
+  from { transform: scale(1); opacity: .8; }
+  to   { transform: scale(1.25); opacity: 0; }
+}
+
+.btn-content {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+}
+.icon {
+  width: 30%; height: 30%;
+  position: absolute; top: 22%;
+  transition: opacity var(--t), transform 450ms cubic-bezier(.2, .8, .2, 1);
+}
+.icon-moon { fill: #f4f1ff; filter: drop-shadow(0 0 18px rgba(196, 181, 253, .7)); }
+.icon-sun { fill: #fff7ed; stroke: #fff7ed; stroke-width: 1.8; filter: drop-shadow(0 0 18px rgba(255, 237, 213, .9)); opacity: 0; transform: rotate(-90deg) scale(.6); }
+body[data-state="sleeping"] .icon-moon { opacity: 0; transform: rotate(90deg) scale(.6); }
+body[data-state="sleeping"] .icon-sun { opacity: 1; transform: none; }
+
+.label {
+  position: absolute; top: 58%;
+  font-size: clamp(22px, 7vw, 34px);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  transition: opacity 180ms ease;
+}
+body[data-state="sleeping"] .label { color: #431407; }
+.label.swap { opacity: 0; }
+
+/* ---------- Contador ---------- */
+.timer {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  min-height: 64px;
+  opacity: 0; transform: translateY(8px);
+  transition: opacity var(--t), transform var(--t);
+}
+body[data-state="sleeping"] .timer { opacity: 1; transform: none; }
+.timer-caption { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; }
+.timer-value {
+  font-size: clamp(34px, 11vw, 48px); font-weight: 700; letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(90deg, #fde68a, #fdba74);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* ---------- Última noite + estado ---------- */
+.last { font-size: 14px; color: var(--muted); min-height: 20px; }
+.last strong { color: var(--text); font-weight: 600; }
+
+.pill {
+  font-size: 12px; padding: 6px 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .1);
+  color: var(--muted);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.pill.warn { color: #fcd34d; }
+
+/* ---------- Toast (Boa noite / Bom dia) ---------- */
+.toast {
+  position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 56px);
+  transform: translate(-50%, -16px); opacity: 0;
+  padding: 12px 22px; border-radius: 999px;
+  font-size: 17px; font-weight: 600;
+  background: rgba(20, 24, 50, .6);
+  border: 1px solid rgba(255, 255, 255, .12);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+  transition: opacity var(--t), transform var(--t);
+  pointer-events: none; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Pergunta "Demorei a adormecer?" ---------- */
+.sheet {
+  position: fixed; left: 12px; right: 12px;
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  padding: 20px 20px 12px; border-radius: 28px;
+  background: rgba(24, 20, 44, .72);
+  border: 1px solid rgba(255, 255, 255, .12);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 -10px 50px rgba(0, 0, 0, .4);
+  text-align: center;
+  transform: translateY(130%);
+  transition: transform 300ms cubic-bezier(.2, .8, .2, 1);
+}
+.sheet.show { transform: none; }
+.sheet-q { font-size: 18px; font-weight: 600; margin-bottom: 14px; }
+.sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.chip {
+  height: 56px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .08); color: var(--text);
+  font: inherit; font-size: 17px; font-weight: 600;
+  transition: transform 150ms ease, background 200ms ease;
+}
+.chip:active { transform: scale(.96); background: rgba(251, 191, 36, .25); }
+.sheet-skip {
+  margin-top: 8px; padding: 8px 16px; background: none; border: none;
+  color: var(--muted); font: inherit; font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; animation: none !important; }
+}
